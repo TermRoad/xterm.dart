@@ -1,5 +1,1 @@
-{
-  "edit/insert-mode": "IRM (CSI 4h) overwrites instead of inserting.",
-  "combining/acute": "A combining character takes a cell of its own instead of joining the one before it.",
-  "alt/1049-enter": "CSI ?1049h moves the cursor home; xterm keeps its position (it only saves it)."
-}
+{}

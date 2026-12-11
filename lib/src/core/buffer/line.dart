@@ -37,6 +37,43 @@ class BufferLine with IndexedItem {
 
   List<CellAnchor> get anchors => _anchors;
 
+  /// Combining marks (zero-width characters such as U+0301) attached to the
+  /// character in a cell, by column. A cell holds one code point, so these
+  /// are kept beside the cells; most lines have none, so it's usually null.
+  Map<int, String>? _combining;
+
+  /// The combining marks attached to the character at [index], if any.
+  String? getCombining(int index) => _combining?[index];
+
+  /// Attaches the combining mark [codePoint] to the character at [index].
+  void addCombining(int index, int codePoint) {
+    final combining = _combining ??= {};
+    combining[index] =
+        (combining[index] ?? '') + String.fromCharCode(codePoint);
+  }
+
+  void _clearCombining(int index) {
+    final combining = _combining;
+    if (combining == null) return;
+    combining.remove(index);
+    if (combining.isEmpty) _combining = null;
+  }
+
+  /// Moves the combining marks of cells at [from] or after by [offset],
+  /// dropping those that land before [from] (when removing cells) or at
+  /// [_length] or after.
+  void _shiftCombining(int from, int offset) {
+    final combining = _combining;
+    if (combining == null) return;
+    final shifted = <int, String>{};
+    combining.forEach((index, marks) {
+      if (index < from + (offset < 0 ? -offset : 0) && index >= from) return;
+      final newIndex = index >= from ? index + offset : index;
+      if (newIndex < _length) shifted[newIndex] = marks;
+    });
+    _combining = shifted.isEmpty ? null : shifted;
+  }
+
   int getForeground(int index) {
     return _data[index * _cellSize + _cellForeground];
   }
@@ -70,6 +107,7 @@ class BufferLine with IndexedItem {
   }
 
   CellData createCellData(int index) {
+    _clearCombining(index);
     final cellData = CellData.empty();
     final offset = index * _cellSize;
     _data[offset + _cellForeground] = cellData.foreground;
@@ -92,6 +130,7 @@ class BufferLine with IndexedItem {
   }
 
   void setContent(int index, int value) {
+    _clearCombining(index);
     _data[index * _cellSize + _cellContent] = value;
   }
 
@@ -101,6 +140,7 @@ class BufferLine with IndexedItem {
   }
 
   void setCell(int index, int char, int witdh, CursorStyle style) {
+    _clearCombining(index);
     final offset = index * _cellSize;
     _data[offset + _cellForeground] = style.foreground;
     _data[offset + _cellBackground] = style.background;
@@ -109,6 +149,7 @@ class BufferLine with IndexedItem {
   }
 
   void setCellData(int index, CellData cellData) {
+    _clearCombining(index);
     final offset = index * _cellSize;
     _data[offset + _cellForeground] = cellData.foreground;
     _data[offset + _cellBackground] = cellData.background;
@@ -117,6 +158,7 @@ class BufferLine with IndexedItem {
   }
 
   void eraseCell(int index, CursorStyle style) {
+    _clearCombining(index);
     final offset = index * _cellSize;
     _data[offset + _cellForeground] = style.foreground;
     _data[offset + _cellBackground] = style.background;
@@ -125,6 +167,7 @@ class BufferLine with IndexedItem {
   }
 
   void resetCell(int index) {
+    _clearCombining(index);
     final offset = index * _cellSize;
     _data[offset + _cellForeground] = 0;
     _data[offset + _cellBackground] = 0;
@@ -167,6 +210,7 @@ class BufferLine with IndexedItem {
         _data[i] = _data[i + moveOffset];
       }
     }
+    _shiftCombining(start, -count);
 
     for (var i = _length - count; i < _length; i++) {
       eraseCell(i, style);
@@ -205,6 +249,7 @@ class BufferLine with IndexedItem {
         _data[i + moveOffset] = _data[i];
       }
     }
+    _shiftCombining(start, count);
 
     final end = min(start + count, _length);
     for (var i = start; i < end; i++) {
@@ -301,6 +346,15 @@ class BufferLine with IndexedItem {
     for (var i = 0; i < len * _cellSize; i++) {
       _data[dstOffset++] = src._data[srcOffset++];
     }
+
+    for (var i = 0; i < len; i++) {
+      final marks = src.getCombining(srcCol + i);
+      if (marks == null) {
+        _clearCombining(dstCol + i);
+      } else {
+        (_combining ??= {})[dstCol + i] = marks;
+      }
+    }
   }
 
   static int _calcCapacity(int length) {
@@ -337,6 +391,8 @@ class BufferLine with IndexedItem {
       final width = getWidth(i);
       if (codePoint != 0 && i + width <= to) {
         builder.writeCharCode(codePoint);
+        final marks = getCombining(i);
+        if (marks != null) builder.write(marks);
       }
     }
 

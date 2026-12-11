@@ -745,12 +745,22 @@ class Terminal with Observable implements TerminalState, EscapeHandler {
 
   @override
   void useAltBuffer() {
-    _buffer = _altBuffer;
+    _switchBuffer(_altBuffer);
   }
 
   @override
   void useMainBuffer() {
-    _buffer = _mainBuffer;
+    _switchBuffer(_mainBuffer);
+  }
+
+  /// Like xterm, there's one cursor: switching screens keeps its position.
+  void _switchBuffer(Buffer buffer) {
+    if (identical(buffer, _buffer)) return;
+    final x = _buffer.cursorX;
+    final y = _buffer.cursorY;
+    _buffer = buffer;
+    _buffer.setCursorX(x);
+    _buffer.setCursorY(y);
   }
 
   @override

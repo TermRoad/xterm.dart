@@ -153,7 +153,7 @@ class TerminalPainter {
       final charWidth = cellData.content >> CellContent.widthShift;
       final cellOffset = offset.translate(i * cellWidth, 0);
 
-      paintCell(canvas, cellOffset, cellData);
+      paintCell(canvas, cellOffset, cellData, line.getCombining(i));
 
       if (charWidth == 2) {
         i++;
@@ -162,19 +162,30 @@ class TerminalPainter {
   }
 
   @pragma('vm:prefer-inline')
-  void paintCell(Canvas canvas, Offset offset, CellData cellData) {
+  void paintCell(
+    Canvas canvas,
+    Offset offset,
+    CellData cellData, [
+    String? combining,
+  ]) {
     paintCellBackground(canvas, offset, cellData);
-    paintCellForeground(canvas, offset, cellData);
+    paintCellForeground(canvas, offset, cellData, combining);
   }
 
   /// Paints the character in the cell represented by [cellData] to [canvas] at
   /// [offset].
   @pragma('vm:prefer-inline')
-  void paintCellForeground(Canvas canvas, Offset offset, CellData cellData) {
+  void paintCellForeground(
+    Canvas canvas,
+    Offset offset,
+    CellData cellData, [
+    String? combining,
+  ]) {
     final charCode = cellData.content & CellContent.codepointMask;
     if (charCode == 0) return;
 
-    final cacheKey = cellData.getHash() ^ _textScaler.hashCode;
+    var cacheKey = cellData.getHash() ^ _textScaler.hashCode;
+    if (combining != null) cacheKey = Object.hash(cacheKey, combining);
     var paragraph = _paragraphCache.getLayoutFromCache(cacheKey);
 
     if (paragraph == null) {
@@ -205,6 +216,7 @@ class TerminalPainter {
       if (cellFlags & CellFlags.underline != 0 && charCode == 0x20) {
         char = String.fromCharCode(0xA0);
       }
+      if (combining != null) char += combining;
 
       paragraph = _paragraphCache.performAndCacheLayout(
         char,

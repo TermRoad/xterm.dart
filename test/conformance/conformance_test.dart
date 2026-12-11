@@ -92,7 +92,7 @@ Map<String, dynamic> _cell(BufferLine line, int col) {
         ? ''
         : codePoint == 0
             ? ' '
-            : String.fromCharCode(codePoint),
+            : String.fromCharCode(codePoint) + (line.getCombining(col) ?? ''),
   };
   if (covered) {
     cell['w'] = 0;

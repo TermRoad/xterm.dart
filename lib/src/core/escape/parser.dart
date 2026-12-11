@@ -298,6 +298,8 @@ class EscapeParser {
     'D'.codeUnitAt(0): _csiHandleCursorBackward,
     'E'.codeUnitAt(0): _csiHandleCursorNextLine,
     'F'.codeUnitAt(0): _csiHandleCursorPrecedingLine,
+    'I'.codeUnitAt(0): _csiHandleCursorForwardTabulation,
+    'Z'.codeUnitAt(0): _csiHandleCursorBackwardTabulation,
     'G'.codeUnitAt(0): _csiHandleCursorHorizontalAbsolute,
     'H'.codeUnitAt(0): _csiHandleCursorPosition,
     'J'.codeUnitAt(0): _csiHandleEraseDisplay,
@@ -763,6 +765,26 @@ class EscapeParser {
     }
 
     handler.moveCursorX(amount);
+  }
+
+  /// `ESC [ Ps I` Cursor Forward Tabulation (CHT)
+  ///
+  /// https://terminalguide.namepad.de/seq/csi_ci/
+  void _csiHandleCursorForwardTabulation() {
+    handler.tabForward(_countParam());
+  }
+
+  /// `ESC [ Ps Z` Cursor Backward Tabulation (CBT)
+  ///
+  /// https://terminalguide.namepad.de/seq/csi_cz/
+  void _csiHandleCursorBackwardTabulation() {
+    handler.tabBackward(_countParam());
+  }
+
+  /// The first parameter as a count: 1 when it's missing or 0.
+  int _countParam() {
+    if (_csi.params.isEmpty || _csi.params[0] == 0) return 1;
+    return _csi.params[0];
   }
 
   /// `ESC [ Ps D` Cursor Left (CUB)

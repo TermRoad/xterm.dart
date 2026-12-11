@@ -111,6 +111,13 @@ class Buffer {
 
     final cellWidth = unicodeV11.wcwidth(codePoint);
 
+    // A combining mark joins the character before it, as in xterm, and the
+    // cursor doesn't move.
+    if (cellWidth == 0 && codePoint >= 0x20) {
+      _writeCombining(codePoint);
+      return;
+    }
+
     // A wide character doesn't fit in the last column: like xterm, leave it
     // blank and wrap (or, without autowrap, overwrite the last two columns).
     if (cellWidth == 2 && _cursorX == viewWidth - 1 && viewWidth > 1) {
@@ -135,6 +142,13 @@ class Buffer {
     }
 
     final line = currentLine;
+
+    // Insert mode (IRM) shifts the rest of the line right first. The covered
+    // half of a wide character (code point 0) was made room for with it.
+    if (terminal.insertMode && codePoint != 0) {
+      line.insertCells(_cursorX, cellWidth, terminal.cursor);
+    }
+
     line.setCell(_cursorX, codePoint, cellWidth, terminal.cursor);
 
     if (_cursorX < viewWidth) {
@@ -150,6 +164,18 @@ class Buffer {
     if (!terminal.autoWrapMode && _cursorX >= viewWidth) {
       _cursorX = viewWidth - 1;
     }
+  }
+
+  void _writeCombining(int codePoint) {
+    var col = min(_cursorX, viewWidth) - 1;
+    if (col < 0) return; // Nothing before it on this line: dropped.
+
+    final line = currentLine;
+    // After a wide character, the cell before the cursor is its covered half.
+    if (col > 0 && line.getWidth(col - 1) == 2) col--;
+    if (line.getCodePoint(col) == 0) return;
+
+    line.addCombining(col, codePoint);
   }
 
   /// The line at the current cursor position.

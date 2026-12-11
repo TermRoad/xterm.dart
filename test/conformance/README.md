@@ -32,6 +32,9 @@ are left out because it disagrees with xterm:
   scrolling margins. xterm (`CASE_DECALN` in charproc.c) turns origin mode off, resets the pen and
   the margins, and fills with `E` in the default style. `test/src/core/decaln_test.dart`
   tests that instead.
+- A wide character written in insert mode (`CSI 4 h`): libvterm makes room for one cell only, so
+  the character after it is overwritten. xterm makes room for both. `test/src/core/insert_mode_test.dart`
+  tests that instead.
 
 ## Commands
 

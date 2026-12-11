@@ -1,25 +1,25 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-/// The largest share of pixels a golden may differ by and still pass: text antialiasing differs
-/// between macOS, where the goldens were rendered, and Linux, where CI runs (up to 0.13% here).
-/// A layout or scaling bug moves whole rows of cells, far more than this.
-const _tolerance = 0.0;
-
+/// Goldens are rendered on Linux, where CI runs, and compared exactly there. Text antialiasing
+/// differs on other systems, by as much as a real one-pixel shift changes these small images, so
+/// no tolerance can tell the two apart: elsewhere a mismatch prints a note and passes, and CI is
+/// the check. To update a golden, take the `*_testImage.png` from CI's `golden-failures` artifact.
 Future<void> testExecutable(FutureOr<void> Function() testMain) async {
   final comparator = goldenFileComparator;
-  if (comparator is LocalFileComparator) {
-    goldenFileComparator = _TolerantComparator(
+  if (comparator is LocalFileComparator && !Platform.isLinux) {
+    goldenFileComparator = _NotOnLinuxComparator(
       Uri.parse('${comparator.basedir}flutter_test_config.dart'),
     );
   }
   await testMain();
 }
 
-class _TolerantComparator extends LocalFileComparator {
-  _TolerantComparator(super.testFile);
+class _NotOnLinuxComparator extends LocalFileComparator {
+  _NotOnLinuxComparator(super.testFile);
 
   @override
   Future<bool> compare(Uint8List imageBytes, Uri golden) async {
@@ -27,12 +27,13 @@ class _TolerantComparator extends LocalFileComparator {
       imageBytes,
       await getGoldenBytes(golden),
     );
-    if (result.passed || result.diffPercent <= _tolerance) {
-      result.dispose();
-      return true;
+    if (!result.passed) {
+      debugPrint(
+        'Golden $golden differs by ${(result.diffPercent * 100).toStringAsFixed(2)}% on '
+        '${Platform.operatingSystem}; goldens are checked on Linux (CI).',
+      );
     }
-    final error = await generateFailureOutput(result, golden, basedir);
     result.dispose();
-    throw FlutterError(error);
+    return true;
   }
 }

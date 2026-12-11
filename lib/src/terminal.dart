@@ -389,6 +389,13 @@ class Terminal with Observable implements TerminalState, EscapeHandler {
     _buffer.writeChar(char);
   }
 
+  @override
+  void writeChars(List<int> chars, int start, int end) {
+    if (start >= end) return;
+    _precedingCodepoint = chars[end - 1];
+    _buffer.writeChars(chars, start, end);
+  }
+
   /* SBC */
 
   @override

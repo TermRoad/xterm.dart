@@ -18,6 +18,10 @@ class Charset {
     _cached = _charsetMap[_currentIndex] ?? asciiTranslator;
   }
 
+  /// Whether printable ASCII is written as it is: the current charset is
+  /// ASCII (not, for example, DEC line drawing).
+  bool get isAscii => identical(_cached, asciiTranslator);
+
   int translate(int codePoint) {
     return _cached(codePoint);
   }

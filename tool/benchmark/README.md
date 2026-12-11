@@ -21,23 +21,32 @@ build/benchmark vim plain  # some
 | `scroll-region` | Every line feed scrolls a 20-line region, as in tmux and vim (16 MiB) |
 | `vim`, `htop`, `tmux` | The recordings in `test/conformance/recordings`, replayed to 16 MiB |
 
-## Baseline
+## Results
 
-Apple M3 Pro, Dart 3.14 AOT, 2026-12-11, `termroad` at the start of this benchmark, and
-upstream's `master` (v4.0.0 plus five fixes) for comparison. MiB/s, best of 5:
+Apple M3 Pro, Dart 3.14 AOT, MiB/s, best of 5. Upstream is TerminalStudio's `master` (v4.0.0
+plus five fixes), before this fork's changes.
 
-| Workload | termroad | upstream |
-|---|---|---|
-| plain | 32 | 35 |
-| colour | 35 | 36 |
-| wide | 41 | 54 |
-| scroll-region | 28 | 30 |
-| vim | 36 | 38 |
-| htop | 35 | 37 |
-| tmux | 31 | 36 |
+| Workload | upstream | fork, before speed work | fork, now |
+|---|---|---|---|
+| plain | 35 | 32 | 92 |
+| colour | 36 | 35 | 62 |
+| wide | 54 | 41 | 52 |
+| scroll-region | 30 | 28 | 64 |
+| vim | 38 | 36 | 68 |
+| htop | 37 | 35 | 60 |
+| tmux | 36 | 31 | 52 |
 
-The fork's correctness fixes cost 5–8% in general. `wide` costs more because combining marks are
-now kept rather than dropped. Measured separately on `plain`, the parser alone (with a handler that
-does nothing) manages 58 MiB/s and the buffer alone 67 MiB/s, so both need work: the parser takes
-each character through a queue one code unit at a time, and the buffer looks up the current line
-and the character's charset and width for every character.
+For comparison, dartssh2 delivers about 52 MiB/s over a local connection
+(TermRoad/client, `docs/ssh-proof.md`), so the terminal now keeps up with it.
+
+What made the difference:
+
+- **Decoding:** each chunk was turned into code points with `String.runes.toList()`, which
+  alone managed only about 90 MiB/s. A plain loop over the code units does over 1 GiB/s.
+- **Runs of text:** the parser hands printable text to the terminal in runs (`writeChars`)
+  instead of one character at a time, and the buffer writes runs of printable ASCII (in the
+  ASCII charset, outside insert mode) without a line, charset or width lookup per character.
+- **Erasing:** a range is erased in one pass over the cells.
+
+What's left: a line feed that scrolls costs about 240 ns, mostly allocating the new line (or,
+in a scrolling region, moving every line in it), and parsing an escape sequence 50–90 ns.

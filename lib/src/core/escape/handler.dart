@@ -3,6 +3,10 @@ import 'package:xterm/src/core/mouse/mode.dart';
 abstract class EscapeHandler {
   void writeChar(int char);
 
+  /// Writes [chars] from [start] to [end], none of them control characters:
+  /// the same as [writeChar] on each, in order.
+  void writeChars(List<int> chars, int start, int end);
+
   /* SBC */
 
   void bell();

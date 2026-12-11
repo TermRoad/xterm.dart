@@ -192,8 +192,26 @@ class BufferLine with IndexedItem {
     }
 
     end = min(end, _length);
-    for (var i = start; i < end; i++) {
-      eraseCell(i, style);
+    if (start >= end) return;
+
+    final combining = _combining;
+    if (combining != null) {
+      combining.removeWhere((index, _) => index >= start && index < end);
+      if (combining.isEmpty) _combining = null;
+    }
+
+    // As eraseCell, for each cell: the style's colours, no attributes, no
+    // content.
+    final foreground = style.foreground;
+    final background = style.background;
+    final data = _data;
+    for (var offset = start * _cellSize;
+        offset < end * _cellSize;
+        offset += _cellSize) {
+      data[offset + _cellForeground] = foreground;
+      data[offset + _cellBackground] = background;
+      data[offset + _cellAttributes] = 0;
+      data[offset + _cellContent] = 0;
     }
   }
 

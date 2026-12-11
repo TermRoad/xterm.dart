@@ -107,6 +107,16 @@ class _TerminalDebuggerHandler implements EscapeHandler {
   }
 
   @override
+  void tabForward(int count) {
+    onCommand('tabForward $count');
+  }
+
+  @override
+  void tabBackward(int count) {
+    onCommand('tabBackward $count');
+  }
+
+  @override
   void lineFeed() {
     onCommand('lineFeed');
   }

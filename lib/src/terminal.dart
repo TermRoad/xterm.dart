@@ -403,13 +403,37 @@ class Terminal with Observable implements TerminalState, EscapeHandler {
 
   @override
   void tab() {
-    final nextStop = _tabStops.find(_buffer.cursorX + 1, _viewWidth);
+    tabForward(1);
+  }
 
-    if (nextStop != null) {
+  /// Moves the cursor to the [count]th next tab stop, stopping at the right
+  /// margin when there are no more (HT, CHT). Like xterm, it never wraps.
+  @override
+  void tabForward(int count) {
+    for (var i = 0; i < count; i++) {
+      final nextStop = _tabStops.find(_buffer.cursorX + 1, _viewWidth);
+      if (nextStop == null) {
+        // Already in the last column, the cursor (and a pending wrap) stays.
+        if (_buffer.cursorX < _viewWidth - 1) {
+          _buffer.setCursorX(_viewWidth - 1);
+        }
+        return;
+      }
       _buffer.setCursorX(nextStop);
-    } else {
-      _buffer.setCursorX(_viewWidth);
-      _buffer.cursorGoForward(); // Enter pending-wrap state
+    }
+  }
+
+  /// Moves the cursor to the [count]th previous tab stop, stopping at the
+  /// left margin when there are no more (CBT).
+  @override
+  void tabBackward(int count) {
+    for (var i = 0; i < count; i++) {
+      final previousStop = _tabStops.findPrevious(_buffer.cursorX);
+      if (previousStop == null) {
+        _buffer.setCursorX(0);
+        return;
+      }
+      _buffer.setCursorX(previousStop);
     }
   }
 
@@ -463,7 +487,7 @@ class Terminal with Observable implements TerminalState, EscapeHandler {
 
   @override
   void setTapStop() {
-    _tabStops.isSetAt(_buffer.cursorX);
+    _tabStops.setAt(_buffer.cursorX);
   }
 
   @override

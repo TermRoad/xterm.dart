@@ -110,11 +110,27 @@ class Buffer {
     codePoint = charset.translate(codePoint);
 
     final cellWidth = unicodeV11.wcwidth(codePoint);
-    if (_cursorX >= terminal.viewWidth) {
-      index();
-      setCursorX(0);
+
+    // A wide character doesn't fit in the last column: like xterm, leave it
+    // blank and wrap (or, without autowrap, overwrite the last two columns).
+    if (cellWidth == 2 && _cursorX == viewWidth - 1 && viewWidth > 1) {
       if (terminal.autoWrapMode) {
+        currentLine.eraseRange(_cursorX, viewWidth, terminal.cursor);
+        _cursorX = viewWidth;
+      } else {
+        _cursorX = viewWidth - 2;
+      }
+    }
+
+    if (_cursorX >= viewWidth) {
+      if (terminal.autoWrapMode) {
+        index();
+        setCursorX(0);
         currentLine.isWrapped = true;
+      } else {
+        // Without autowrap, characters past the margin overwrite the last
+        // column (the last two for a wide character).
+        _cursorX = viewWidth - cellWidth.clamp(1, 2);
       }
     }
 
@@ -127,6 +143,12 @@ class Buffer {
 
     if (cellWidth == 2) {
       writeChar(0);
+    }
+
+    // Without autowrap there's no pending wrap: the cursor stays in the last
+    // column, so turning autowrap back on doesn't wrap the next character.
+    if (!terminal.autoWrapMode && _cursorX >= viewWidth) {
+      _cursorX = viewWidth - 1;
     }
   }
 

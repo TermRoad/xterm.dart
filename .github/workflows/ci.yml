@@ -32,3 +32,11 @@ jobs:
           name: golden-failures
           path: test/**/failures/
           if-no-files-found: ignore
+
+  # test/conformance/expected.json must be exactly what libvterm gives (test/conformance/README.md).
+  conformance-reference:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: python3 -I tool/vterm-ref/generate.py --check

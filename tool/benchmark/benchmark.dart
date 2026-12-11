@@ -2,7 +2,7 @@
 // and updates the buffer. Rendering isn't included. Run compiled, not under `flutter test`
 // (debug JIT is several times slower):
 //
-//   dart compile exe tool/benchmark/benchmark.dart -o build/benchmark
+//   mkdir -p build && dart compile exe tool/benchmark/benchmark.dart -o build/benchmark
 //   build/benchmark            # every workload
 //   build/benchmark vim plain  # some
 //

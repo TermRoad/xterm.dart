@@ -8,7 +8,7 @@ reports the best of 5 runs in MiB/s of UTF-8 input.
 Run it compiled: under `flutter test` or `dart run`, it's several times slower.
 
 ```sh
-dart compile exe tool/benchmark/benchmark.dart -o build/benchmark
+mkdir -p build && dart compile exe tool/benchmark/benchmark.dart -o build/benchmark
 build/benchmark            # every workload
 build/benchmark vim plain  # some
 ```

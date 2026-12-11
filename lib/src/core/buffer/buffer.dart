@@ -190,7 +190,22 @@ class Buffer {
   /// cursor.
   void eraseLineToCursor() {
     currentLine.isWrapped = false;
-    currentLine.eraseRange(0, _cursorX, terminal.cursor);
+    currentLine.eraseRange(0, min(_cursorX + 1, viewWidth), terminal.cursor);
+  }
+
+  /// Resets the scrolling margins, fills the screen with `E` in the default
+  /// style and moves the cursor home: the DEC screen alignment test
+  /// (DECALN), as xterm does it.
+  void fillWithAlignmentPattern() {
+    resetVerticalMargins();
+    for (var i = 0; i < viewHeight; i++) {
+      final line = lines[i + scrollBack];
+      line.isWrapped = false;
+      for (var col = 0; col < viewWidth; col++) {
+        line.setCell(col, 0x45, 1, CursorStyle.empty);
+      }
+    }
+    setCursor(0, 0);
   }
 
   /// Erases the line at the current cursor position.

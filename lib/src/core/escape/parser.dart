@@ -102,7 +102,7 @@ class EscapeParser {
     'M'.charCode: _escHandleReverseIndex,
     // 'P'.charCode: _unsupportedHandler, // Sixel
     // 'c'.charCode: _unsupportedHandler,
-    // '#'.charCode: _unsupportedHandler,
+    '#'.charCode: _escHandleHash,
     '('.charCode: _escHandleDesignateCharset0, //  SCS - G0
     ')'.charCode: _escHandleDesignateCharset1, //  SCS - G1
     // '*'.charCode: _voidHandler(1), // TODO: G2 (vt220)
@@ -156,6 +156,18 @@ class EscapeParser {
   /// https://terminalguide.namepad.de/seq/a_esc_cm/
   bool _escHandleReverseIndex() {
     handler.reverseIndex();
+    return true;
+  }
+
+  /// `ESC # 8` Screen Alignment Test (DECALN). The other `ESC #` sequences
+  /// (double-width and double-height lines) are consumed and ignored.
+  ///
+  /// https://terminalguide.namepad.de/seq/a_esc_x23_a8/
+  bool _escHandleHash() {
+    if (_queue.isEmpty) return false;
+    if (_queue.consume() == '8'.charCode) {
+      handler.screenAlignmentPattern();
+    }
     return true;
   }
 
@@ -451,6 +463,8 @@ class EscapeParser {
           handler.unsetCursorBold();
           continue;
         case 22:
+          // Normal intensity: neither bold nor faint.
+          handler.unsetCursorBold();
           handler.unsetCursorFaint();
           continue;
         case 23:

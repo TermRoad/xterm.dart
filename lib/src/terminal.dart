@@ -471,6 +471,15 @@ class Terminal with Observable implements TerminalState, EscapeHandler {
     _buffer.reverseIndex();
   }
 
+  /// As xterm's CASE_DECALN: origin mode off, the pen reset, margins reset,
+  /// the screen filled with `E` in the default style and the cursor home.
+  @override
+  void screenAlignmentPattern() {
+    _originMode = false;
+    _cursorStyle.reset();
+    _buffer.fillWithAlignmentPattern();
+  }
+
   @override
   void designateCharset(int charset, int name) {
     _buffer.charset.designate(charset, name);

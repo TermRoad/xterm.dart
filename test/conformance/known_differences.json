@@ -1,0 +1,13 @@
+{
+  "text/no-autowrap": "DECAWM off (CSI ?7l) is ignored: text still wraps. xterm overwrites the last column.",
+  "text/decaln": "DECALN (ESC # 8) leaves the cursor where it was; xterm homes it.",
+  "erase/el-1": "EL 1 (erase to cursor) leaves the cursor's own cell; xterm erases it too.",
+  "erase/ed-1": "ED 1 (erase to cursor) leaves the cursor's own cell; xterm erases it too.",
+  "edit/insert-mode": "IRM (CSI 4h) overwrites instead of inserting.",
+  "sgr/reset-each": "SGR 22 doesn't turn bold off.",
+  "tabs/set-and-clear": "HT with no tab stop left wraps to the next line; xterm stops at the right margin.",
+  "tabs/cht-cbt": "CHT (CSI n I) and CBT (CSI n Z) aren't supported.",
+  "wide/at-margin": "A wide character in the last column is drawn half off screen; xterm wraps it to the next line first.",
+  "combining/acute": "A combining character takes a cell of its own instead of joining the one before it.",
+  "alt/1049-enter": "CSI ?1049h moves the cursor home; xterm keeps its position (it only saves it)."
+}

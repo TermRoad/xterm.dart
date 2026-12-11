@@ -157,12 +157,15 @@ class BufferLine with IndexedItem {
     _data[offset + _cellContent] = cellData.content;
   }
 
+  /// Erases the cell at [index]. Like xterm (ClearCells), it keeps [style]'s
+  /// colours but none of its attributes: an erased cell isn't bold,
+  /// underlined or inverse.
   void eraseCell(int index, CursorStyle style) {
     _clearCombining(index);
     final offset = index * _cellSize;
     _data[offset + _cellForeground] = style.foreground;
     _data[offset + _cellBackground] = style.background;
-    _data[offset + _cellAttributes] = style.attrs;
+    _data[offset + _cellAttributes] = 0;
     _data[offset + _cellContent] = 0;
   }
 

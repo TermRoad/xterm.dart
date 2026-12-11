@@ -15,7 +15,23 @@ bytes. libvterm is the terminal library inside Neovim (MIT).
 What's compared: each cell's text, width (2 for a wide character, 0 for the cell it covers),
 foreground and background (default, palette index, or RGB) and attributes. Also compared: the
 cursor position, and whether the alternate screen is in use. libvterm has no faint attribute, so
-faint isn't compared. Blank default cells at the end of a row are left out.
+faint isn't compared. Nor are the colours and attributes of a wide character's covered half, which is
+never drawn on its own. Blank default cells at the end of a row are left out.
+
+## Recordings of real programs
+
+`recordings/` holds the raw output of vim, less, htop, tmux and a shell, recorded on an 80×24
+pseudo-terminal (`TERM=xterm-256color`) with scripted keystrokes by `tool/recorder/record_all.py`.
+`recordings.json` lists each one's checkpoints: byte offsets after each step, such as vim's
+`open`, `search`, `insert`, `visual`, `vsplit` and `quit`. Each checkpoint is a case named
+`rec/<program>/<checkpoint>`: the output up to it, so the screen is compared partway through as
+well as at the end.
+
+Recordings aren't reproducible (htop shows live processes, and timing varies), and needn't be:
+they're inputs, committed as they are, and only the reference screens are regenerated. Re-record
+only to add or change a scenario (`record_all.py [name…]`, then `generate.py`). The programs run
+only in the recorder's Docker image, to make the recordings; they aren't dependencies of the
+library or its tests.
 
 ## Where libvterm isn't the reference
 

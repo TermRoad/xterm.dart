@@ -1,0 +1,114 @@
+[?1049h[22;0;0t[24;1H[?1h=# Sample file for terminal recordings[m
+[m
+def greet(name: str) -> str:[m
+        """Says hello, in several scripts."""[m
+        return f"Hello, {name}! 你好, {name}! こんにちは! café naïve résumé"[m
+[m
+class Point:[m
+        def __init__(self, x, y):[m
+                self.x = x[m
+                self.y = y[m
+[m
+        def __repr__(self):[m
+                return f"Point({self.x}, {self.y})"[m
+[m
+LINE_001 = 37  # a long comment to wrap past eighty columns on purpose, line 1, [m with some more words to be sure[m
+LINE_002 = 74  # a long comment to wrap past eighty columns on purpose, line 2, [m with some more words to be sure[m
+LINE_003 = 10  # a long comment to wrap past eighty columns on purpose, line 3, [m with some more words to be sure[m
+LINE_004 = 47  # a long comment to wrap past eighty columns on purpose, line 4, [m with some more words to be sure[m
+LINE_005 = 84  # a long comment to wrap past eighty columns on purpose, line 5, [m [7msample.py[27m[K[Kwith some more words to be sure[m
+LINE_006 = 20  # a long comment to wrap past eighty columns on purpose, line 6, [m with some more words to be sure[m
+LINE_007 = 57  # a long comment to wrap past eighty columns on purpose, line 7, [m with some more words to be sure[m
+LINE_008 = 94  # a long comment to wrap past eighty columns on purpose, line 8, [m with some more words to be sure[m
+LINE_009 = 30  # a long comment to wrap past eighty columns on purpose, line 9, [m with some more words to be sure[m
+LINE_010 = 67  # a long comment to wrap past eighty columns on purpose, line 10,[m  with some more words to be sure[m
+LINE_011 = 3  # a long comment to wrap past eighty columns on purpose, line 11, [m with some more words to be sure[m
+LINE_012 = 40  # a long comment to wrap past eighty columns on purpose, line 12,[m  with some more words to be sure[m
+LINE_013 = 77  # a long comment to wrap past eighty columns on purpose, line 13,[m  with some more words to be sure[m
+LINE_014 = 13  # a long comment to wrap past eighty columns on purpose, line 14,[m  with some more words to be sure[m
+LINE_015 = 50  # a long comment to wrap past eighty columns on purpose, line 15,[m  with some more words to be sure[m
+LINE_016 = 87  # a long comment to wrap past eighty columns on purpose, line 16,[m  with some more words to be sure[m
+:[K[K/[KLL[KII[KNN[KEE[K__[K00[K44[K00[K[1;1H[Kwith some more words to be sure[m
+[2;1H[KLINE_006 = 20  # a long comment to wrap past eighty columns on purpose, line 6, [m [3;1H[Kwith some more words to be sure[m
+[4;1H[KLINE_007 = 57  # a long comment to wrap past eighty columns on purpose, line 7, [m [5;1H[Kwith some more words to be sure[m
+[6;1H[KLINE_008 = 94  # a long comment to wrap past eighty columns on purpose, line 8, [m [7;1H[Kwith some more words to be sure[m
+[8;1H[KLINE_009 = 30  # a long comment to wrap past eighty columns on purpose, line 9, [m [9;1H[Kwith some more words to be sure[m
+[10;1H[KLINE_010 = 67  # a long comment to wrap past eighty columns on purpose, line 10,[m [11;1H[K with some more words to be sure[m
+[12;1H[KLINE_011 = 3  # a long comment to wrap past eighty columns on purpose, line 11, [m [13;1H[Kwith some more words to be sure[m
+[14;1H[KLINE_012 = 40  # a long comment to wrap past eighty columns on purpose, line 12,[m [15;1H[K with some more words to be sure[m
+[16;1H[KLINE_013 = 77  # a long comment to wrap past eighty columns on purpose, line 13,[m [17;1H[K with some more words to be sure[m
+[18;1H[KLINE_014 = 13  # a long comment to wrap past eighty columns on purpose, line 14,[m [19;1H[K with some more words to be sure[m
+[20;1H[KLINE_015 = 50  # a long comment to wrap past eighty columns on purpose, line 15,[m [21;1H[K with some more words to be sure[m
+[22;1H[KLINE_016 = 87  # a long comment to wrap past eighty columns on purpose, line 16,[m [23;1H[K with some more words to be sure[m
+[24;1H[1;1H[Kwith some more words to be sure[m
+[2;1H[KLINE_006 = 20  # a long comment to wrap past eighty columns on purpose, line 6, [m [3;1H[Kwith some more words to be sure[m
+[4;1H[KLINE_007 = 57  # a long comment to wrap past eighty columns on purpose, line 7, [m [5;1H[Kwith some more words to be sure[m
+[6;1H[KLINE_008 = 94  # a long comment to wrap past eighty columns on purpose, line 8, [m [7;1H[Kwith some more words to be sure[m
+[8;1H[KLINE_009 = 30  # a long comment to wrap past eighty columns on purpose, line 9, [m [9;1H[Kwith some more words to be sure[m
+[10;1H[KLINE_010 = 67  # a long comment to wrap past eighty columns on purpose, line 10,[m [11;1H[K with some more words to be sure[m
+[12;1H[KLINE_011 = 3  # a long comment to wrap past eighty columns on purpose, line 11, [m [13;1H[Kwith some more words to be sure[m
+[14;1H[KLINE_012 = 40  # a long comment to wrap past eighty columns on purpose, line 12,[m [15;1H[K with some more words to be sure[m
+[16;1H[KLINE_013 = 77  # a long comment to wrap past eighty columns on purpose, line 13,[m [17;1H[K with some more words to be sure[m
+[18;1H[KLINE_014 = 13  # a long comment to wrap past eighty columns on purpose, line 14,[m [19;1H[K with some more words to be sure[m
+[20;1H[KLINE_015 = 50  # a long comment to wrap past eighty columns on purpose, line 15,[m [21;1H[K with some more words to be sure[m
+[22;1H[KLINE_016 = 87  # a long comment to wrap past eighty columns on purpose, line 16,[m [23;1H[K with some more words to be sure[m
+[24;1H...skipping...
+[7mLINE_040[27m = 66  # a long comment to wrap past eighty columns on purpose, line 40,[m  with some more words to be sure[m
+LINE_041 = 2  # a long comment to wrap past eighty columns on purpose, line 41, [m with some more words to be sure[m
+LINE_042 = 39  # a long comment to wrap past eighty columns on purpose, line 42,[m  with some more words to be sure[m
+LINE_043 = 76  # a long comment to wrap past eighty columns on purpose, line 43,[m  with some more words to be sure[m
+LINE_044 = 12  # a long comment to wrap past eighty columns on purpose, line 44,[m  with some more words to be sure[m
+LINE_045 = 49  # a long comment to wrap past eighty columns on purpose, line 45,[m  with some more words to be sure[m
+LINE_046 = 86  # a long comment to wrap past eighty columns on purpose, line 46,[m  with some more words to be sure[m
+LINE_047 = 22  # a long comment to wrap past eighty columns on purpose, line 47,[m  with some more words to be sure[m
+LINE_048 = 59  # a long comment to wrap past eighty columns on purpose, line 48,[m  with some more words to be sure[m
+LINE_049 = 96  # a long comment to wrap past eighty columns on purpose, line 49,[m  with some more words to be sure[m
+LINE_050 = 32  # a long comment to wrap past eighty columns on purpose, line 50,[m  with some more words to be sure[m
+LINE_051 = 69  # a long comment to wrap past eighty columns on purpose, line 51,[m :[K[K-[K[7mChop long lines  (press RETURN)[27m[24;1H[K[H[2J[H[7mLINE_040[27m = 66  # a long comment to wrap past eighty columns on purpose, line 40[m[7m>[27m
+LINE_041 = 2  # a long comment to wrap past eighty columns on purpose, line 41,[m[7m>[27m
+LINE_042 = 39  # a long comment to wrap past eighty columns on purpose, line 42[m[7m>[27m
+LINE_043 = 76  # a long comment to wrap past eighty columns on purpose, line 43[m[7m>[27m
+LINE_044 = 12  # a long comment to wrap past eighty columns on purpose, line 44[m[7m>[27m
+LINE_045 = 49  # a long comment to wrap past eighty columns on purpose, line 45[m[7m>[27m
+LINE_046 = 86  # a long comment to wrap past eighty columns on purpose, line 46[m[7m>[27m
+LINE_047 = 22  # a long comment to wrap past eighty columns on purpose, line 47[m[7m>[27m
+LINE_048 = 59  # a long comment to wrap past eighty columns on purpose, line 48[m[7m>[27m
+LINE_049 = 96  # a long comment to wrap past eighty columns on purpose, line 49[m[7m>[27m
+LINE_050 = 32  # a long comment to wrap past eighty columns on purpose, line 50[m[7m>[27m
+LINE_051 = 69  # a long comment to wrap past eighty columns on purpose, line 51[m[7m>[27m
+LINE_052 = 5  # a long comment to wrap past eighty columns on purpose, line 52,[m[7m>[27m
+LINE_053 = 42  # a long comment to wrap past eighty columns on purpose, line 53[m[7m>[27m
+LINE_054 = 79  # a long comment to wrap past eighty columns on purpose, line 54[m[7m>[27m
+LINE_055 = 15  # a long comment to wrap past eighty columns on purpose, line 55[m[7m>[27m
+LINE_056 = 52  # a long comment to wrap past eighty columns on purpose, line 56[m[7m>[27m
+LINE_057 = 89  # a long comment to wrap past eighty columns on purpose, line 57[m[7m>[27m
+LINE_058 = 25  # a long comment to wrap past eighty columns on purpose, line 58[m[7m>[27m
+LINE_059 = 62  # a long comment to wrap past eighty columns on purpose, line 59[m[7m>[27m
+LINE_060 = 99  # a long comment to wrap past eighty columns on purpose, line 60[m[7m>[27m
+[1m~(B[m
+[1m~(B[m
+[7m(END)[27m[K[K...skipping...
+LINE_038 = 93  # a long comment to wrap past eighty columns on purpose, line 38[m[7m>[27m
+LINE_039 = 29  # a long comment to wrap past eighty columns on purpose, line 39[m[7m>[27m
+[7mLINE_040[27m = 66  # a long comment to wrap past eighty columns on purpose, line 40[m[7m>[27m
+LINE_041 = 2  # a long comment to wrap past eighty columns on purpose, line 41,[m[7m>[27m
+LINE_042 = 39  # a long comment to wrap past eighty columns on purpose, line 42[m[7m>[27m
+LINE_043 = 76  # a long comment to wrap past eighty columns on purpose, line 43[m[7m>[27m
+LINE_044 = 12  # a long comment to wrap past eighty columns on purpose, line 44[m[7m>[27m
+LINE_045 = 49  # a long comment to wrap past eighty columns on purpose, line 45[m[7m>[27m
+LINE_046 = 86  # a long comment to wrap past eighty columns on purpose, line 46[m[7m>[27m
+LINE_047 = 22  # a long comment to wrap past eighty columns on purpose, line 47[m[7m>[27m
+LINE_048 = 59  # a long comment to wrap past eighty columns on purpose, line 48[m[7m>[27m
+LINE_049 = 96  # a long comment to wrap past eighty columns on purpose, line 49[m[7m>[27m
+LINE_050 = 32  # a long comment to wrap past eighty columns on purpose, line 50[m[7m>[27m
+LINE_051 = 69  # a long comment to wrap past eighty columns on purpose, line 51[m[7m>[27m
+LINE_052 = 5  # a long comment to wrap past eighty columns on purpose, line 52,[m[7m>[27m
+LINE_053 = 42  # a long comment to wrap past eighty columns on purpose, line 53[m[7m>[27m
+LINE_054 = 79  # a long comment to wrap past eighty columns on purpose, line 54[m[7m>[27m
+LINE_055 = 15  # a long comment to wrap past eighty columns on purpose, line 55[m[7m>[27m
+LINE_056 = 52  # a long comment to wrap past eighty columns on purpose, line 56[m[7m>[27m
+LINE_057 = 89  # a long comment to wrap past eighty columns on purpose, line 57[m[7m>[27m
+LINE_058 = 25  # a long comment to wrap past eighty columns on purpose, line 58[m[7m>[27m
+LINE_059 = 62  # a long comment to wrap past eighty columns on purpose, line 59[m[7m>[27m
+LINE_060 = 99  # a long comment to wrap past eighty columns on purpose, line 60[m[7m>[27m
+[7m(END)[27m[K[K[?1l>[?1049l[23;0;0t

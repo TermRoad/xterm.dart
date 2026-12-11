@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Regenerates test/conformance/expected.json: what libvterm, the reference terminal, shows for
-each case in test/conformance/cases.json. Needs Docker. Never edit expected.json by hand.
+each case in test/conformance/cases.json and each checkpoint of the recordings in
+test/conformance/recordings (a case named rec/<recording>/<checkpoint>: the recording's bytes up
+to it). Needs Docker. Never edit expected.json by hand.
 
     python3 tool/vterm-ref/generate.py            # rewrite expected.json
     python3 tool/vterm-ref/generate.py --check    # fail if it isn't what libvterm gives
@@ -15,21 +17,33 @@ HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
 CASES = ROOT / "test" / "conformance" / "cases.json"
 EXPECTED = ROOT / "test" / "conformance" / "expected.json"
+RECORDINGS = ROOT / "test" / "conformance" / "recordings"
 IMAGE = "xterm-vterm-ref"
 
 
+def all_cases() -> list:
+    """The hand-written cases, then one per recording checkpoint, each as (name, cols, rows, bytes)."""
+    cases = [(c["name"], c["cols"], c["rows"], c["input"].encode("utf-8")) for c in json.loads(CASES.read_text())]
+    index = RECORDINGS / "recordings.json"
+    if index.exists():
+        for name, rec in json.loads(index.read_text()).items():
+            data = (RECORDINGS / rec["file"]).read_bytes()
+            for checkpoint, offset in rec["checkpoints"]:
+                cases.append((f"rec/{name}/{checkpoint}", rec["cols"], rec["rows"], data[:offset]))
+    return cases
+
+
 def main() -> int:
-    cases = json.loads(CASES.read_text())
-    names = [c["name"] for c in cases]
+    cases = all_cases()
+    names = [c[0] for c in cases]
     if len(set(names)) != len(names):
         print("generate.py: duplicate case names in cases.json", file=sys.stderr)
         return 1
 
     subprocess.run(["docker", "build", "-q", "-t", IMAGE, str(HERE)], check=True, stdout=subprocess.DEVNULL)
     stream = bytearray()
-    for c in cases:
-        data = c["input"].encode("utf-8")
-        stream += f"{c['cols']} {c['rows']} {len(data)}\n".encode() + data
+    for _, cols, rows, data in cases:
+        stream += f"{cols} {rows} {len(data)}\n".encode() + data
     out = subprocess.run(
         ["docker", "run", "--rm", "-i", "--network", "none", IMAGE],
         input=bytes(stream), capture_output=True, check=True,

@@ -1,0 +1,7 @@
+{
+  "htop": {"cols": 80, "rows": 24, "file": "htop.bin", "checkpoints": [["open", 2121], ["tree", 2261], ["sort-menu", 2619], ["quit", 3065]]},
+  "less": {"cols": 80, "rows": 24, "file": "less.bin", "checkpoints": [["open", 1064], ["page-down", 2445], ["search", 7159], ["chop-long-lines", 9254], ["end", 11462], ["quit", 11490]]},
+  "shell": {"cols": 80, "rows": 24, "file": "shell.bin", "checkpoints": [["prompt", 8], ["ls-colour", 2322], ["unicode", 2463], ["long-line", 2694], ["clear", 2715], ["tabs-and-moves", 2768]]},
+  "tmux": {"cols": 80, "rows": 24, "file": "tmux.bin", "checkpoints": [["open", 693], ["colours", 825], ["split-right", 1655], ["scroll-in-pane", 3234], ["split-down", 4187], ["echo", 4246], ["quit", 6050]]},
+  "vim": {"cols": 80, "rows": 24, "file": "vim.bin", "checkpoints": [["open", 1937], ["half-page-down", 3125], ["search", 3921], ["insert", 4299], ["visual", 4976], ["vsplit", 8512], ["nowrap", 10002], ["quit", 10130]]}
+}

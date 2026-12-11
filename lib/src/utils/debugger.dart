@@ -85,6 +85,11 @@ class _TerminalDebuggerHandler implements EscapeHandler {
   final void Function(String explanation, {bool error}) onCommand;
 
   @override
+  void writeChars(List<int> chars, int start, int end) {
+    onCommand('writeChars(${String.fromCharCodes(chars, start, end)})');
+  }
+
+  @override
   void writeChar(int char) {
     onCommand('writeChar(${String.fromCharCode(char)})');
   }

@@ -34,6 +34,16 @@ class EscapeParser {
   void _process() {
     while (_queue.isNotEmpty) {
       tokenBegin = _queue.totalConsumed;
+
+      // Printable text, the bulk of most output, goes to the handler in runs.
+      final run = _queue.printableRunLength(_sbcHandlers.maxIndex, Ascii.ESC);
+      if (run > 0) {
+        final start = _queue.offset;
+        _queue.skip(run);
+        handler.writeChars(_queue.block, start, start + run);
+        continue;
+      }
+
       final char = _queue.consume();
 
       if (char == Ascii.ESC) {

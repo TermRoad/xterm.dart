@@ -178,6 +178,35 @@ class Buffer {
     line.addCombining(col, codePoint);
   }
 
+  /// Writes [chars] from [start] to [end], none of them control characters:
+  /// the same as [writeChar] on each. Runs of printable ASCII in the ASCII
+  /// charset, outside insert mode, take a fast path: one line lookup, no
+  /// charset or width lookup per character.
+  void writeChars(List<int> chars, int start, int end) {
+    var i = start;
+    while (i < end) {
+      if (_cursorX < viewWidth && charset.isAscii && !terminal.insertMode) {
+        final line = currentLine;
+        final style = terminal.cursor;
+        final width = viewWidth;
+        var x = _cursorX;
+        while (i < end && x < width) {
+          final c = chars[i];
+          if (c < 0x20 || c > 0x7e) break;
+          line.setCell(x, c, 1, style);
+          x++;
+          i++;
+        }
+        // Without autowrap there's no pending wrap: the cursor stays in the
+        // last column (as in writeChar).
+        _cursorX = terminal.autoWrapMode ? x : min(x, width - 1);
+        if (i >= end) break;
+      }
+      writeChar(chars[i]);
+      i++;
+    }
+  }
+
   /// The line at the current cursor position.
   BufferLine get currentLine {
     return lines[absoluteCursorY];

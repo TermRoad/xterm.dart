@@ -28,6 +28,10 @@ are left out because it disagrees with xterm:
 - Writing over the right half of a wide character: libvterm keeps a half-width copy of it in the
   left cell; xterm blanks the whole character.
 - `CSI ?47h`, the older alternate-screen mode: libvterm doesn't support it; xterm.dart does.
+- `ESC # 8` (DECALN) beyond the plain case: libvterm fills with the current pen and keeps the
+  scrolling margins. xterm (`CASE_DECALN` in charproc.c) turns origin mode off, resets the pen and
+  the margins, and fills with `E` in the default style. `test/src/core/decaln_test.dart`
+  tests that instead.
 
 ## Commands
 

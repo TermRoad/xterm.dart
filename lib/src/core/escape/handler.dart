@@ -37,6 +37,8 @@ abstract class EscapeHandler {
 
   void designateCharset(int charset, int name);
 
+  void screenAlignmentPattern();
+
   void unkownEscape(int char);
 
   /* CSI */

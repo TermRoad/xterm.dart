@@ -164,6 +164,11 @@ class _TerminalDebuggerHandler implements EscapeHandler {
   }
 
   @override
+  void screenAlignmentPattern() {
+    onCommand('screenAlignmentPattern');
+  }
+
+  @override
   void designateCharset(int charset, int name) {
     onCommand('designateCharset($charset, $name)');
   }

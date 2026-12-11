@@ -22,11 +22,13 @@ void main() {
       .cast<String, String>();
 
   test('every known difference names a case', () {
-    final names = {for (final c in cases) c['name']};
+    final names = {
+      for (final c in [...cases, ..._recordingCases()]) c['name'],
+    };
     expect(known.keys.where((k) => !names.contains(k)), isEmpty);
   });
 
-  for (final c in cases) {
+  for (final c in [...cases, ..._recordingCases()]) {
     final name = c['name'] as String;
     test(name, () {
       final actual = screenOf(
@@ -50,6 +52,31 @@ void main() {
       }
     });
   }
+}
+
+/// One case per checkpoint of each recording in recordings/: the recording's output up to it,
+/// decoded as UTF-8 the way an app would (tool/recorder/record_all.py).
+List<Map<String, dynamic>> _recordingCases() {
+  final index = File('$_dir/recordings/recordings.json');
+  if (!index.existsSync()) return [];
+  final recordings =
+      jsonDecode(index.readAsStringSync()) as Map<String, dynamic>;
+  return [
+    for (final MapEntry(key: name, value: rec as Map<String, dynamic>)
+        in recordings.entries)
+      for (final checkpoint in rec['checkpoints'] as List)
+        {
+          'name': 'rec/$name/${checkpoint[0]}',
+          'cols': rec['cols'],
+          'rows': rec['rows'],
+          'input': utf8.decode(
+            File('$_dir/recordings/${rec['file']}')
+                .readAsBytesSync()
+                .sublist(0, checkpoint[1] as int),
+            allowMalformed: true,
+          ),
+        },
+  ];
 }
 
 /// xterm.dart's screen after [input], in vtdump's format (tool/vterm-ref/vtdump.c).
@@ -130,6 +157,11 @@ bool _isBlank(Map<String, dynamic> cell) =>
     cell.length == 1 && cell['t'] == ' ';
 
 /// A readable description of the first way [actual] differs from [expected], or null.
+/// The covered half of a wide character is never drawn on its own, so only its text and width
+/// are compared.
+Object? _comparable(Object? cell) =>
+    cell is Map && cell['w'] == 0 ? {'t': cell['t'], 'w': 0} : cell;
+
 String? describeDifference(
   Map<String, dynamic> expected,
   Map<String, dynamic> actual,
@@ -147,8 +179,8 @@ String? describeDifference(
     final e = expectedRows[row] as List;
     final a = actualRows[row] as List;
     for (var col = 0; col < e.length || col < a.length; col++) {
-      final ec = col < e.length ? json.convert(e[col]) : '(blank)';
-      final ac = col < a.length ? json.convert(a[col]) : '(blank)';
+      final ec = col < e.length ? json.convert(_comparable(e[col])) : '(blank)';
+      final ac = col < a.length ? json.convert(_comparable(a[col])) : '(blank)';
       if (ec != ac) {
         return 'row $row col $col: libvterm $ec, xterm.dart $ac';
       }

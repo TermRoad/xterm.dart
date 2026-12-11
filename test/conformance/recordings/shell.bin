@@ -1,0 +1,39 @@
+~ $ [6nls -la --color=always /etc | head -30
+total 180
+drwxr-xr-x    1 root     root          4096 Dec 11 23:16 [1;34m.[m
+drwxr-xr-x    1 root     root          4096 Dec 11 23:16 [1;34m..[m
+-rw-r--r--    1 root     root             7 Nov  5 09:17 [0;0malpine-release[m
+drwxr-xr-x    1 root     root          4096 Dec 11 23:15 [1;34mapk[m
+drwxr-xr-x    2 root     root          4096 Nov  5 09:19 [1;34mbusybox-paths.d[m
+drwxr-xr-x    2 root     root          4096 Nov  5 09:19 [1;34mcrontabs[m
+-rw-r--r--    1 root     root            89 Mar 24  2026 [0;0mfstab[m
+-rw-r--r--    1 root     root           523 Dec 11 23:15 [0;0mgroup[m
+-rw-r--r--    1 root     root           510 Mar 24  2026 [0;0mgroup-[m
+-rw-r--r--    1 root     root            13 Dec 11 23:16 [0;0mhostname[m
+-rw-r--r--    1 root     root           148 Dec 11 23:16 [0;0mhosts[m
+-rw-r--r--    1 root     root           570 Mar 24  2026 [0;0minittab[m
+-rw-r--r--    1 root     root          1748 Jan 23  2026 [0;0minputrc[m
+-rw-r--r--    1 root     root            51 Nov  5 09:17 [0;0missue[m
+drwxr-xr-x    2 root     root          4096 Nov  5 09:19 [1;34mlogrotate.d[m
+drwxr-xr-x    2 root     root          4096 Nov  5 09:19 [1;34mmodprobe.d[m
+-rw-r--r--    1 root     root            15 Mar 24  2026 [0;0mmodules[m
+drwxr-xr-x    2 root     root          4096 Nov  5 09:19 [1;34mmodules-load.d[m
+-rw-r--r--    1 root     root           284 Mar 24  2026 [0;0mmotd[m
+lrwxrwxrwx    1 root     root            12 Dec 11 23:16 [1;36mmtab[m -> [0;0m/proc/mounts[m
+drwxr-xr-x    8 root     root          4096 Nov  5 09:19 [1;34mnetwork[m
+-rw-r--r--    1 root     root           205 Mar 24  2026 [0;0mnsswitch.conf[m
+drwxr-xr-x    2 root     root          4096 Nov  5 09:19 [1;34mopt[m
+lrwxrwxrwx    1 root     root            21 Nov  5 09:19 [1;36mos-release[m -> [0;0m../usr/lib/os-release[m
+-rw-r--r--    1 root     root           739 Dec 11 23:15 [0;0mpasswd[m
+-rw-r--r--    1 root     root           702 Mar 24  2026 [0;0mpasswd-[m
+drwxr-xr-x    7 root     root          4096 Nov  5 09:19 [1;34mperiodic[m
+-rw-r--r--    1 root     root           547 Mar 24  2026 [0;0mprofile[m
+drwxr-xr-x    2 root     root          4096 Nov  5 09:19 [1;34mprofile.d[m
+~ $ [6nprintf 'wide: 你好世界 combining: e\314\201 emoji: \360\237\230\200 done\n'
+wide: 你好世界 combining: é emoji: 😀 done
+~ $ [6nprintf '%0200d\n' 0
+00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+~ $ [6nclear
+[H[J~ $ [6nprintf 'a\tb\tc\rX\033[5CY\n'
+a	b	cX[5CY
+~ $ [6n

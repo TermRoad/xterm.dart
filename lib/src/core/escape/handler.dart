@@ -11,6 +11,10 @@ abstract class EscapeHandler {
 
   void tab();
 
+  void tabForward(int count);
+
+  void tabBackward(int count);
+
   void lineFeed();
 
   void carriageReturn();

@@ -20,9 +20,10 @@ jobs:
           channel: stable
           flutter-version: 3.50.1
       - run: flutter pub get --enforce-lockfile
-      - run: dart format --output=none --set-exit-if-changed lib test
+      - run: dart format --output=none --set-exit-if-changed lib test tool/benchmark
       # example/ is upstream's demo app, on old dependencies; the package is lib/ and test/.
-      - run: flutter analyze --fatal-infos lib test
+      - run: flutter analyze --fatal-infos lib test tool/benchmark
+      - run: mkdir -p build && dart compile exe tool/benchmark/benchmark.dart -o build/benchmark
       - run: flutter test
       # On a golden mismatch, flutter_test writes the expected, actual and diff images here.
       - name: Keep golden failures

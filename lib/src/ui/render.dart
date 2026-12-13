@@ -372,8 +372,14 @@ class RenderTerminal extends RenderBox with RelayoutWhenSystemFontsChangeMixin {
     return size.height - _padding.vertical;
   }
 
+  /// The furthest the view scrolls: to where the screen's top row is at the top of the viewport.
+  /// When the viewport isn't a whole number of rows, the spare fraction of a row is left blank at
+  /// the bottom, rather than showing a slice of the last scrollback line above the screen.
   double get _maxScrollExtent {
-    return max(_terminalHeight - _viewportHeight, 0.0);
+    final rows = _viewportSize?.height;
+    final visible =
+        rows == null ? _viewportHeight : rows * _painter.cellSize.height;
+    return max(_terminalHeight - visible, 0.0);
   }
 
   double get _lineOffset {

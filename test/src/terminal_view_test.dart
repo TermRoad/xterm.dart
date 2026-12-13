@@ -17,6 +17,41 @@ void main() {
   final binding = TestWidgetsFlutterBinding.ensureInitialized();
 
   testWidgets(
+    'at the bottom, the screen\'s top row is at the top even when the height is not whole rows',
+    (tester) async {
+      final terminal = Terminal();
+      final key = GlobalKey<TerminalViewState>();
+      await tester.pumpWidget(MaterialApp(
+        home: Align(
+          alignment: Alignment.topLeft,
+          child: SizedBox(
+            width: 400,
+            height: 307, // deliberately not a whole number of rows
+            child: TerminalView(terminal, key: key),
+          ),
+        ),
+      ));
+      for (var i = 0; i < 100; i++) {
+        terminal.write('line $i\r\n');
+      }
+      await tester.pump();
+
+      final render = key.currentState!.renderTerminal;
+      final lineHeight = render.lineHeight;
+      expect(307 % lineHeight, isNot(0),
+          reason: 'the test needs a partial row');
+      final position = tester
+          .state<ScrollableState>(find.descendant(
+              of: find.byType(TerminalView), matching: find.byType(Scrollable)))
+          .position;
+      final scrollback = terminal.buffer.lines.length - terminal.viewHeight;
+      // No slice of the last scrollback line peeks in above the screen.
+      expect(position.pixels, closeTo(scrollback * lineHeight, 0.01));
+      expect(position.maxScrollExtent, closeTo(scrollback * lineHeight, 0.01));
+    },
+  );
+
+  testWidgets(
     'htop golden test',
     (tester) async {
       final terminal = Terminal();

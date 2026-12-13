@@ -161,6 +161,30 @@ class TerminalPainter {
     }
   }
 
+  /// Paints only the cell backgrounds of [line]: with [paintLineForeground], lets the selection
+  /// and highlights go between the two, behind the text.
+  void paintLineBackground(Canvas canvas, Offset offset, BufferLine line) {
+    final cellData = CellData.empty();
+    final cellWidth = _cellSize.width;
+    for (var i = 0; i < line.length; i++) {
+      line.getCellData(i, cellData);
+      paintCellBackground(canvas, offset.translate(i * cellWidth, 0), cellData);
+      if (cellData.content >> CellContent.widthShift == 2) i++;
+    }
+  }
+
+  /// Paints only the characters of [line], over what [paintLineBackground] painted.
+  void paintLineForeground(Canvas canvas, Offset offset, BufferLine line) {
+    final cellData = CellData.empty();
+    final cellWidth = _cellSize.width;
+    for (var i = 0; i < line.length; i++) {
+      line.getCellData(i, cellData);
+      paintCellForeground(canvas, offset.translate(i * cellWidth, 0), cellData,
+          line.getCombining(i));
+      if (cellData.content >> CellContent.widthShift == 2) i++;
+    }
+  }
+
   @pragma('vm:prefer-inline')
   void paintCell(
     Canvas canvas,

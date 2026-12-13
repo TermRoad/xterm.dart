@@ -419,28 +419,13 @@ class RenderTerminal extends RenderBox with RelayoutWhenSystemFontsChangeMixin {
     final effectFirstLine = firstLine.clamp(0, lines.length - 1);
     final effectLastLine = lastLine.clamp(0, lines.length - 1);
 
+    Offset lineOffset(int i) =>
+        offset.translate(0, (i * charHeight + _lineOffset).truncateToDouble());
+
+    // Backgrounds, then highlights and the selection, then the text: themes give solid selection
+    // colours, and the selected text must still show.
     for (var i = effectFirstLine; i <= effectLastLine; i++) {
-      _painter.paintLine(
-        canvas,
-        offset.translate(0, (i * charHeight + _lineOffset).truncateToDouble()),
-        lines[i],
-      );
-    }
-
-    if (_terminal.buffer.absoluteCursorY >= effectFirstLine &&
-        _terminal.buffer.absoluteCursorY <= effectLastLine) {
-      if (_isComposingText) {
-        _paintComposingText(canvas, offset + cursorOffset);
-      }
-
-      if (_shouldShowCursor) {
-        _painter.paintCursor(
-          canvas,
-          offset + cursorOffset,
-          cursorType: _cursorType,
-          hasFocus: _focusNode.hasFocus,
-        );
-      }
+      _painter.paintLineBackground(canvas, lineOffset(i), lines[i]);
     }
 
     _paintHighlights(
@@ -457,6 +442,26 @@ class RenderTerminal extends RenderBox with RelayoutWhenSystemFontsChangeMixin {
         effectFirstLine,
         effectLastLine,
       );
+    }
+
+    for (var i = effectFirstLine; i <= effectLastLine; i++) {
+      _painter.paintLineForeground(canvas, lineOffset(i), lines[i]);
+    }
+
+    if (_terminal.buffer.absoluteCursorY >= effectFirstLine &&
+        _terminal.buffer.absoluteCursorY <= effectLastLine) {
+      if (_isComposingText) {
+        _paintComposingText(canvas, offset + cursorOffset);
+      }
+
+      if (_shouldShowCursor) {
+        _painter.paintCursor(
+          canvas,
+          offset + cursorOffset,
+          cursorType: _cursorType,
+          hasFocus: _focusNode.hasFocus,
+        );
+      }
     }
   }
 

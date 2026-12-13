@@ -51,7 +51,8 @@ class CustomTextEdit extends StatefulWidget {
   CustomTextEditState createState() => CustomTextEditState();
 }
 
-class CustomTextEditState extends State<CustomTextEdit> with TextInputClient {
+class CustomTextEditState extends State<CustomTextEdit>
+    with TextInputClient, DeltaTextInputClient {
   TextInputConnection? _connection;
 
   @override
@@ -166,6 +167,11 @@ class CustomTextEditState extends State<CustomTextEdit> with TextInputClient {
         autocorrect: false,
         enableSuggestions: false,
         enableIMEPersonalizedLearning: false,
+        // Deltas say exactly what the platform inserted or deleted. Without
+        // them, an update that the platform made before it saw our reset to
+        // the initial state (it's asynchronous) looked like new text, and the
+        // last character was typed twice.
+        enableDeltaModel: true,
       );
 
       _connection = TextInput.attach(this, config);
@@ -235,6 +241,74 @@ class CustomTextEditState extends State<CustomTextEdit> with TextInputClient {
     if (_currentEditingState.composing.isCollapsed &&
         _currentEditingState.text != _initEditingState.text) {
       _connection!.setEditingState(_initEditingState);
+    }
+  }
+
+  /// Whether an IME composition is in progress, and its text.
+  String? _composingText;
+
+  @override
+  void updateEditingValueWithDeltas(List<TextEditingDelta> textEditingDeltas) {
+    for (final delta in textEditingDeltas) {
+      // Each delta carries the text it was made against, so applying it to
+      // that text is right even if the platform hasn't seen our latest reset.
+      final value = delta.apply(TextEditingValue(text: delta.oldText));
+      _currentEditingState = value;
+
+      final composing = value.composing;
+      if (composing.isValid && !composing.isCollapsed) {
+        _composingText = composing.textInside(value.text);
+        widget.onComposing(_composingText);
+        continue;
+      }
+
+      final wasComposing = _composingText;
+      if (wasComposing != null) {
+        // The composition ended: commit its final text.
+        _composingText = null;
+        widget.onComposing(null);
+        final committed = switch (delta) {
+          TextEditingDeltaReplacement() => delta.replacementText,
+          TextEditingDeltaInsertion() => delta.textInserted,
+          TextEditingDeltaNonTextUpdate() => wasComposing,
+          // Deleting the composition cancels it.
+          _ => '',
+        };
+        if (committed.isNotEmpty) widget.onInsert(committed);
+        continue;
+      }
+
+      switch (delta) {
+        case TextEditingDeltaInsertion():
+          if (delta.textInserted.isNotEmpty) {
+            widget.onInsert(delta.textInserted);
+          }
+        case TextEditingDeltaDeletion():
+          for (var i = 0; i < delta.textDeleted.characters.length; i++) {
+            widget.onDelete();
+          }
+        case TextEditingDeltaReplacement():
+          final replaced = delta.oldText.substring(
+            delta.replacedRange.start,
+            delta.replacedRange.end,
+          );
+          for (var i = 0; i < replaced.characters.length; i++) {
+            widget.onDelete();
+          }
+          if (delta.replacementText.isNotEmpty) {
+            widget.onInsert(delta.replacementText);
+          }
+        default:
+          break;
+      }
+    }
+
+    // Keep the platform's buffer at the initial state between compositions,
+    // so it never grows and delete detection keeps working.
+    if (_composingText == null &&
+        _currentEditingState.text != _initEditingState.text) {
+      _currentEditingState = _initEditingState;
+      _connection?.setEditingState(_initEditingState);
     }
   }
 
